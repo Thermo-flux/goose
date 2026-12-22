@@ -1,0 +1,26 @@
+{
+  "official_channel_id": "C0C5XUDMRH9",
+  "chat_channel_ids": ["C0C68G3K0AJ"],
+  "organizer_channel_id": "",
+  "organizer_user_ids": [],
+  "timezone": "UTC",
+  "voice": {
+    "enabled": true,
+    "hourly_limit_per_member": 30,
+    "max_reply_chars": 400,
+    "allowed_link_prefixes": [
+      "https://loadout-ysws-git-feature-all-changes-jerry-team1.vercel.app/",
+      "https://github.com/Thermo-flux/"
+    ],
+    "blocked_words": ["reward", "rewards", "prize", "prizes", "swag", "giveaway", "payout", "cash", "stipend", "bounty"]
+  },
+  "distress": {
+    "scope": "addressed",
+    "reply": "Hey, I'm just a duck and I can't help with something this heavy, but you matter. If you're in danger or thinking about harming yourself, please contact a local emergency number or a crisis line right now. In the US you can call or text 988."
+  },
+  "reactions": {
+    "budget_per_hour": 6,
+    "trigger_words": ["congrats", "congratulations", "gm", "good morning", "nice one"]
+  },
+  "backups_to_keep": 14
+}

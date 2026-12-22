@@ -1,0 +1,49 @@
+{
+  "levels": [
+    { "title": "Hatchling", "crumbs": 0 },
+    { "title": "Duckling", "crumbs": 10 },
+    { "title": "Paddler", "crumbs": 25 },
+    { "title": "Dabbler", "crumbs": 50 },
+    { "title": "Mallard", "crumbs": 100 },
+    { "title": "Diver", "crumbs": 155 },
+    { "title": "Pond Scout", "crumbs": 235 },
+    { "title": "Flock Leader", "crumbs": 330 },
+    { "title": "Wing Commander", "crumbs": 445 },
+    { "title": "Golden Beak", "crumbs": 580 },
+    { "title": "Pond Elder", "crumbs": 735 },
+    { "title": "Head Duck", "crumbs": 890 }
+  ],
+  "beyond_top_level": { "growth": 1.2, "round_to": 5 },
+
+  "weekly": {
+    "message": { "weight": 8, "per": 5 },
+    "thanks": { "weight": 6, "per": 3 },
+    "helpful": { "weight": 14, "per": 3 },
+    "active_day": { "crumbs": 1.5, "cap": 10.5 }
+  },
+
+  "awards": [
+    { "name": "star", "crumbs": 25 },
+    { "name": "bigstar", "crumbs": 60 }
+  ],
+  "max_level_without_award": 5,
+
+  "messages": {
+    "min_characters": 12,
+    "min_words": 3,
+    "flood_seconds": 30,
+    "repeat_seconds": 3600
+  },
+
+  "reactions": {
+    "thanks": ["duck", "gooselove"],
+    "helpful": ["white_check_mark", "heavy_check_mark"]
+  },
+
+  "leaderboard": {
+    "public_size": 3,
+    "organizer_size": 25,
+    "report_size": 10,
+    "roster_size": 50
+  }
+}

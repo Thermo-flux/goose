@@ -1,0 +1,16 @@
+services:
+  goose:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - goose-data:/app/data
+      - ./config.json:/app/config.json:ro
+      - ./rules.json:/app/rules.json:ro
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+volumes:
+  goose-data:

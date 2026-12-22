@@ -1,0 +1,18 @@
+[Unit]
+Description=Goose Lee Slack bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/opt/goose
+ExecStart=/opt/goose/goose
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/goose/data
+
+[Install]
+WantedBy=multi-user.target
