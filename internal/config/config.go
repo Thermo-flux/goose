@@ -127,6 +127,9 @@ func Load(path string) (*Config, error) {
 	c.SlackBotToken = env("SLACK_BOT_TOKEN", "")
 	c.SlackAppToken = env("SLACK_APP_TOKEN", "")
 	c.AIProvider = strings.ToLower(env("AI_PROVIDER", "anthropic"))
+	if c.AIProvider == "custom" { // what the Python bot called it
+		c.AIProvider = "openai"
+	}
 	c.AIKey = env("AI_API_KEY", "")
 	c.AIModel = env("AI_MODEL", "claude-haiku-5-5")
 	c.AIBaseURL = env("AI_BASE_URL", "")

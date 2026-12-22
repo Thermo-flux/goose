@@ -469,3 +469,29 @@ func TestOneWordReportReachesOrganizers(t *testing.T) {
 		t.Fatalf("posts=%v model calls=%d", w.chat.posts, len(w.model.asked))
 	}
 }
+
+func TestMistypedAdminCommandShowsUsage(t *testing.T) {
+	w := newWorld(t)
+	w.say(boss, "goose star maya")
+	if got := w.lastPrivate(); !strings.Contains(got, "goose star @person") {
+		t.Fatalf("private note = %q", got)
+	}
+	w.say(ann, "goose star maya")
+	w.Wait()
+	if len(w.model.asked) != 1 {
+		t.Fatalf("a member's words should stay chat; model calls = %d", len(w.model.asked))
+	}
+}
+
+func TestModelCanRaiseAConcern(t *testing.T) {
+	w := newWorld(t)
+	w.model.answer = voice.Concern
+	w.say(ann, "goose everything feels pointless lately")
+	w.Wait()
+	if len(w.chat.posts) != 1 || w.chat.posts[0].channel != orgs {
+		t.Fatalf("want only the organizer alert, got %v", w.chat.posts)
+	}
+	if got := w.lastPrivate(); !strings.Contains(got, "organizers") || strings.Contains(got, "[[") {
+		t.Fatalf("private reply = %q", got)
+	}
+}

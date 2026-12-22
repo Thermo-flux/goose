@@ -51,6 +51,8 @@ type Deps struct {
 	Log     *slog.Logger
 	BotID   string
 	Now     func() time.Time
+	// ReplyTimeout bounds one model reply; 0 means 30 seconds.
+	ReplyTimeout time.Duration
 }
 
 // Bot handles events. Its methods are safe for concurrent use.
@@ -81,6 +83,9 @@ func New(d Deps) (*Bot, error) {
 	if d.Now == nil {
 		d.Now = time.Now
 	}
+	if d.ReplyTimeout == 0 {
+		d.ReplyTimeout = replyTimeout
+	}
 	b := &Bot{
 		Deps:    d,
 		scores:  &scoring.Service{Store: d.Store, Rules: d.Rules, Zone: d.Config.Location, Now: d.Now},
@@ -93,6 +98,16 @@ func New(d Deps) (*Bot, error) {
 	var err error
 	b.commands, err = b.commandTable()
 	return b, err
+}
+
+// flagged and wasFlagged remember, until restart, messages the model judged
+// worrying, so they are not sent to it again as history.
+func (b *Bot) flagged(m Message) {
+	b.count("concern:"+m.Channel+":"+m.TS, 24*time.Hour, true)
+}
+
+func (b *Bot) wasFlagged(channel, ts string) bool {
+	return b.count("concern:"+channel+":"+ts, 24*time.Hour, false) > 0
 }
 
 // Wait blocks until queued replies have finished.
@@ -208,11 +223,18 @@ func (b *Bot) HandleMessage(ctx context.Context, m Message) {
 	// A command is "goose <command>", "!<command>", "@Goose <command>" or, in a
 	// DM, the bare command. It must match exactly; anything else is chat.
 	if addressed || bang {
-		if cmd, args, ok := b.parse(cmdText); ok {
+		cmd, args, ok := b.parse(cmdText)
+		if ok {
 			if b.flag(ctx, "paused") && !b.Config.IsOrganizer(m.User) {
 				return
 			}
 			b.run(ctx, cmd, m, args)
+			return
+		}
+		// An organizer who mistypes an admin command needs the usage, not banter.
+		if cmd.admin && cmd.usage != "" && b.Config.IsOrganizer(m.User) {
+			b.private(ctx, m.Channel, m.User, m.ThreadTS,
+				"Nothing was done. Use `goose "+cmd.name+" "+cmd.usage+"` (pick people with an @mention).")
 			return
 		}
 	}

@@ -8,6 +8,10 @@ import (
 // NoReply is what the model sends to stay quiet in a thread.
 const NoReply = "[[NO_REPLY]]"
 
+// Concern is what the model is asked to send when the writer may be at risk.
+// The keyword list only catches set phrases; the model reads meaning.
+const Concern = "[[CONCERN]]"
+
 // Declined reports whether the model chose silence. The match is on the exact
 // token, so a sentence containing "no reply" is still delivered.
 func Declined(reply string) bool { return strings.Contains(reply, NoReply) }

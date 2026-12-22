@@ -16,7 +16,7 @@ func (b *Bot) memberCommands() []command {
 		{name: "leave", help: "stop earning; your crumbs are kept", accepts: none, run: b.cmdLeave},
 		{name: "me", aliases: []string{"card", "level", "rank"}, help: "your private level card",
 			accepts: func(a []string) bool { return none(a) || oneMention(a) }, run: b.cmdMe},
-		{name: "top", aliases: []string{"leaderboard"}, help: "the standings", accepts: none, run: b.cmdTop},
+		{name: "leaderboard", aliases: []string{"top"}, help: "the standings", accepts: none, run: b.cmdTop},
 		{name: "history", help: "your latest entries and their IDs", accepts: none, run: b.cmdHistory},
 		{name: "show", help: "appear on the public board", accepts: none, run: b.cmdShow},
 		{name: "hide", help: "leave the public board", accepts: none, run: b.cmdHide},
@@ -51,7 +51,7 @@ func (b *Bot) card(ctx context.Context, user string) (string, error) {
 		fmt.Fprintf(&out, "\n• Going past PL.%d needs at least one organizer award.", gate)
 	}
 	if w, ok := s.Weeks[b.scores.Week(b.Now())]; ok {
-		fmt.Fprintf(&out, "\n_This week: %d messages, %d active days, %d thanks, %d helpful_",
+		fmt.Fprintf(&out, "\n_This week: scoring messages %d, active days %d, thanks %d, helpful %d_",
 			w.Messages, w.ActiveDays, w.Thanks, w.Helpful)
 	}
 	return out.String(), nil
@@ -184,5 +184,5 @@ func (b *Bot) cmdAppeal(ctx context.Context, m Message, args []string) (string, 
 		b.Log.Error("appeal notice not delivered", "err", err)
 		return fmt.Sprintf("Appeal #%d is saved, but I could not notify the organizers. Please tell one.", appeal), nil
 	}
-	return fmt.Sprintf("Appeal #%d filed.", appeal), nil
+	return fmt.Sprintf("Appeal #%d filed about entry #%d. An organizer will look.", appeal, id), nil
 }

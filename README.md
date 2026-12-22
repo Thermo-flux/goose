@@ -40,6 +40,10 @@ Scores are recalculated from the ledger, so **a change applies to past activity 
 
 A new entry under `awards` becomes an organizer command by itself (`goose <name> @person`). Removing an award that is in use stops the bot from starting, instead of silently dropping those crumbs. Run `go test ./...` after editing: it checks the shipped rules.
 
+## Trying it without Slack
+
+`go run ./cmd/goosesim` runs the real bot against a pretend Slack on `127.0.0.1:8787`; the requests are listed at the top of `cmd/goosesim/main.go`. Member names are made up and `boss` is the organizer. With `AI_API_KEY` set it calls the real model.
+
 ## Layout
 
 | Path | Holds |
@@ -60,7 +64,7 @@ To add a command, add a row in `commands_member.go` or `commands_organizer.go` a
 - A command must match exactly. `goose help me pick a track` is chat.
 - Cards are private. Only organizers can look up someone else. Slash commands are gone.
 - Targets are @mentions only. Nicknames and partial names are not accepted.
-- `goose top` replaces `results`. The public board lists only members who said `goose show`.
+- `goose leaderboard` (or `goose top`) replaces `results`. The public board lists only members who said `goose show`.
 - Command answers are private and appear where you typed.
 
 **Scoring**

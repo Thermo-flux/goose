@@ -93,3 +93,19 @@ func TestVoiceLimitAndBackups(t *testing.T) {
 		t.Fatalf("backups = %v", files)
 	}
 }
+
+func TestPythonDatabaseIsNeverMigratedInPlace(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "old.db")
+	old, err := sql.Open("sqlite", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := old.Exec("CREATE TABLE crumbs_ledger (id INTEGER)"); err != nil {
+		t.Fatal(err)
+	}
+	old.Close()
+	if s, err := Open(context.Background(), path); err == nil {
+		s.Close()
+		t.Fatal("opened the Python bot's database")
+	}
+}

@@ -1,6 +1,7 @@
 package pond
 
 import (
+	"fmt"
 	"testing"
 )
 
@@ -52,7 +53,9 @@ func TestGateOpensWithAnAward(t *testing.T) {
 		t.Skip("no gate configured")
 	}
 	var lots []Entry
-	for _, week := range []string{"2026-W01", "2026-W02", "2026-W03", "2026-W04", "2026-W05", "2026-W06"} {
+	// Enough weeks to pass the gate however the values are tuned.
+	for i := range 100 {
+		week := fmt.Sprintf("2026-W%02d", i)
 		for range 100 {
 			lots = append(lots, Entry{Kind: Helpful, Week: week})
 		}

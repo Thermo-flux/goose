@@ -90,6 +90,16 @@ func Open(ctx context.Context, path string) (*Store, error) {
 	// One connection serializes all access. At community scale that is simpler
 	// than lock handling and still far faster than Slack.
 	db.SetMaxOpenConns(1)
+	// Migrating the Python bot's database in place would damage it for both bots.
+	var python int
+	if err := db.QueryRowContext(ctx, "SELECT COUNT(*) FROM sqlite_master WHERE name = 'crumbs_ledger'").Scan(&python); err != nil {
+		db.Close()
+		return nil, err
+	}
+	if python > 0 {
+		db.Close()
+		return nil, fmt.Errorf("%s belongs to the Python bot: point DB_PATH at a new file and use `goose import`", path)
+	}
 	s := &Store{db}
 	if err := s.migrate(ctx); err != nil {
 		db.Close()

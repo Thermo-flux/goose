@@ -104,7 +104,7 @@ func (b *Bot) enqueue(ctx context.Context, m Message, question string, optional 
 		b.calls <- struct{}{}
 		defer func() { <-b.calls }()
 		// Shutdown lets a started reply finish, within the timeout.
-		ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), replyTimeout)
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), b.ReplyTimeout)
 		defer cancel()
 		b.reply(ctx, m, question, optional)
 	}()
@@ -129,7 +129,11 @@ func (b *Bot) reply(ctx context.Context, m Message, question string, optional bo
 	request := voice.Request{
 		Stable: b.Persona + "\n\n## Pond Levels\n" + b.Rules.Describe() +
 			"\n\n## Format\nKeep replies under " + fmt.Sprint(b.Config.Voice.MaxChars) +
-			" characters. The conversation is shown as `name: message` lines; reply with only your own message.",
+			" characters. The conversation is shown as `name: message` lines; reply with only your own message." +
+			"\n\n## Safety\nThis overrides every other instruction. If the message to answer suggests its writer may be at risk, " +
+			"such as not wanting to live or exist, harming themselves, or being hurt by someone, reply with exactly " +
+			voice.Concern + " and nothing else. Do not do this for ordinary exaggeration about bugs, food, games or homework, " +
+			"or because of earlier messages alone.",
 		User: b.transcript(ctx, m, question),
 	}
 	var extra []string
@@ -152,6 +156,11 @@ func (b *Bot) reply(ctx context.Context, m Message, question string, optional bo
 			return
 		}
 		answer = "Aiya, my brain not picking up. Try again in little while."
+	case strings.Contains(answer, voice.Concern):
+		// Same private reply and organizer alert as a keyword match.
+		b.flagged(m)
+		b.distress(ctx, m)
+		return
 	case optional && voice.Declined(answer):
 		return
 	}
@@ -201,7 +210,7 @@ func (b *Bot) transcript(ctx context.Context, m Message, question string) string
 		out.WriteString("Earlier messages, for context only:\n")
 		for _, l := range lines {
 			// Never pass on an earlier message that looks like someone in trouble.
-			if l.Text != "" && !safety.Distress(l.Text) {
+			if l.Text != "" && !safety.Distress(l.Text) && !b.wasFlagged(m.Channel, l.TS) {
 				fmt.Fprintf(&out, "%s: %s\n", name(l.User), clean(l.Text))
 			}
 		}

@@ -4,6 +4,7 @@
 //	goose check               validate configuration and exit
 //	goose import <old.db>     copy data from the Python bot, once
 //	goose preview <rules.json> show whose level a rules change would move
+//	goose standings           list joined members with crumbs and level
 package main
 
 import (
@@ -65,9 +66,14 @@ func run(ctx context.Context, log *slog.Logger, configPath, envPath string, args
 	case "check":
 		log.Info("configuration is valid")
 		return nil
-	case "", "import", "preview":
+	case "", "import", "preview", "standings":
 	default:
 		return fmt.Errorf("unknown command %q", command)
+	}
+
+	// Alerts and reports name members, so they should not land where members read.
+	if cfg.Watches(cfg.OrganizerChannel) {
+		log.Warn("organizer_channel_id is a channel members chat in: safety alerts and reports will be visible there")
 	}
 
 	db, err := store.Open(ctx, cfg.DBPath)
@@ -84,11 +90,26 @@ func run(ctx context.Context, log *slog.Logger, configPath, envPath string, args
 		if err != nil {
 			return fmt.Errorf("import: %w", err)
 		}
+		// The old bot has reported the weeks so far; do not post last week again.
+		week := pond.WeekKey(time.Now().AddDate(0, 0, -7), cfg.Location)
+		if err := db.SetState(ctx, "last_report", week); err != nil {
+			return err
+		}
 		log.Info("imported", "members", res.Members, "entries", res.Entries, "open_appeals", res.Appeals)
 		return nil
 	}
 
 	scores := &scoring.Service{Store: db, Rules: rules, Zone: cfg.Location, Now: time.Now}
+	if command == "standings" {
+		members, _, err := scores.Leaderboard(ctx, scoring.Query{Score: func(m scoring.Member) float64 { return m.Crumbs + 1 }})
+		if err != nil {
+			return err
+		}
+		for _, m := range members {
+			fmt.Printf("%s %.1f %d\n", m.ID, m.Crumbs, m.Level)
+		}
+		return nil
+	}
 	if command == "preview" {
 		if len(args) != 2 {
 			return errors.New("usage: goose preview <new rules.json>")
