@@ -311,6 +311,6 @@ func (r *Rules) Describe() string {
 	if r.MaxLevelWithoutAward > 0 {
 		out += fmt.Sprintf("Without an award a member stops at PL.%d. ", r.MaxLevelWithoutAward)
 	}
-	return out + "Members use `goose me` for their own card and `goose top` for the board. There are no slash commands. " +
+	return out + "Members use `goose me` for their own card and `goose leaderboard` for the board. There are no slash commands. " +
 		"Never calculate or guess anyone's crumbs or level."
 }

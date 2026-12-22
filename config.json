@@ -9,7 +9,6 @@
     "hourly_limit_per_member": 30,
     "max_reply_chars": 400,
     "allowed_link_prefixes": [
-      "https://loadout-ysws-git-feature-all-changes-jerry-team1.vercel.app/",
       "https://github.com/Thermo-flux/"
     ],
     "blocked_words": ["reward", "rewards", "prize", "prizes", "swag", "giveaway", "payout", "cash", "stipend", "bounty"]

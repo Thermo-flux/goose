@@ -42,16 +42,15 @@ type Chat interface {
 
 // Deps are the bot's collaborators. Voice may be nil, which mutes chat.
 type Deps struct {
-	Config    *config.Config
-	Store     *store.Store
-	Rules     *pond.Rules
-	Chat      Chat
-	Voice     voice.Provider
-	Persona   string
-	Knowledge *voice.Knowledge
-	Log       *slog.Logger
-	BotID     string
-	Now       func() time.Time
+	Config  *config.Config
+	Store   *store.Store
+	Rules   *pond.Rules
+	Chat    Chat
+	Voice   voice.Provider
+	Persona string
+	Log     *slog.Logger
+	BotID   string
+	Now     func() time.Time
 }
 
 // Bot handles events. Its methods are safe for concurrent use.
@@ -280,7 +279,7 @@ func (b *Bot) score(ctx context.Context, m Message) {
 func (b *Bot) celebrate(ctx context.Context, channel, threadTS string, c scoring.Change) {
 	if c.LevelUp() {
 		b.private(ctx, channel, c.UserID, threadTS,
-			b.levelLine("You reached", c.After.Level)+" The duck wrote it down with a very serious face.")
+			b.levelLine("You reached", c.After.Level)+" I write it down with very serious face.")
 	}
 }
 

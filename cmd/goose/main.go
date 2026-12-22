@@ -133,23 +133,17 @@ func run(ctx context.Context, log *slog.Logger, configPath, envPath string, args
 			model = voice.NewAnthropic(cfg.AIKey, cfg.AIModel, cfg.AIBaseURL)
 		}
 	}
-	persona, err := voice.DefaultPersona()
+	persona := voice.DefaultPersona
 	if cfg.PersonaPath != "" {
-		var b []byte
-		b, err = os.ReadFile(cfg.PersonaPath)
+		b, err := os.ReadFile(cfg.PersonaPath)
+		if err != nil {
+			return fmt.Errorf("read persona: %w", err)
+		}
 		persona = string(b)
 	}
-	if err != nil {
-		return fmt.Errorf("read persona: %w", err)
-	}
-	knowledge, err := voice.LoadKnowledge()
-	if err != nil {
-		return fmt.Errorf("load documentation: %w", err)
-	}
-
 	goose, err := bot.New(bot.Deps{
 		Config: cfg, Store: db, Rules: rules, Chat: chat, Voice: model,
-		Persona: persona, Knowledge: knowledge, Log: log, BotID: auth.UserID,
+		Persona: persona, Log: log, BotID: auth.UserID,
 	})
 
 	if err != nil {

@@ -1,6 +1,6 @@
 # Goose Lee
 
-A Slack bot that tracks community activity, keeps a leaderboard and chats when called. Written in Go, stored in SQLite.
+A Slack bot that tracks community activity, keeps a leaderboard and chats when called. Goose is funny company, not tech support: it speaks in broken English, does not answer questions about code or the LOADOUT program, and points people to `#loadout-help`. Its character is `internal/voice/assets/persona.md`. Written in Go, stored in SQLite.
 
 ## Set up
 
@@ -48,11 +48,11 @@ A new entry under `awards` becomes an organizer command by itself (`goose <name>
 | `internal/scoring` | Awarding, standings, leaderboards. |
 | `internal/store` | All SQL and migrations. |
 | `internal/bot` | Behaviour. `commands.go` is the command table. |
-| `internal/voice` | Model providers, persona, documentation lookup, reply filter. |
+| `internal/voice` | Model providers, persona, reply filter. |
 | `internal/safety` | Distress detection and credential redaction. |
 | `internal/slackio` | The only code that knows the Slack library. |
 
-To add a command, add a row in `commands_member.go` or `commands_organizer.go` and write its method. To change the schema, append a migration; never edit an old one. The persona and program documentation are in `internal/voice/assets` and are built into the binary.
+To add a command, add a row in `commands_member.go` or `commands_organizer.go` and write its method. To change the schema, append a migration; never edit an old one. The persona is `internal/voice/assets/persona.md` and is built into the binary.
 
 ## Behaviour that differs from the Python bot
 
@@ -81,6 +81,7 @@ To add a command, add a row in `commands_member.go` or `commands_organizer.go` a
 - No "writing a reply" placeholder. The default limit is 30 replies per member per hour.
 
 **Removed**
+- LOADOUT documentation lookup and answers.
 - Roasts, which contradicted the persona's own rule against teasing.
 - Seasons (`season`, `set-end`), which only displayed a date.
 - The old XP system.

@@ -93,7 +93,7 @@ func (b *Bot) enqueue(ctx context.Context, m Message, question string, optional 
 	case b.replies <- struct{}{}:
 	default:
 		if !optional {
-			b.private(ctx, m.Channel, m.User, m.ThreadTS, "I'm juggling several replies. Try again in a moment.")
+			b.private(ctx, m.Channel, m.User, m.ThreadTS, "Aiya, too many people talk to me. Try again in moment.")
 		}
 		return
 	}
@@ -116,7 +116,7 @@ func (b *Bot) reply(ctx context.Context, m Message, question string, optional bo
 		if err != nil {
 			b.Log.Error("voice quota", "err", err)
 		} else if !optional {
-			b.private(ctx, m.Channel, m.User, m.ThreadTS, "That's my chat limit for you this hour. Commands still work.")
+			b.private(ctx, m.Channel, m.User, m.ThreadTS, "We already talk too much this hour, my beak is tired. Commands still work.")
 		}
 		return
 	}
@@ -133,12 +133,6 @@ func (b *Bot) reply(ctx context.Context, m Message, question string, optional bo
 		User: b.transcript(ctx, m, question),
 	}
 	var extra []string
-	if b.Knowledge != nil {
-		if docs := b.Knowledge.Lookup(question, 9000); docs != "" {
-			extra = append(extra, "## Program documentation\nUse this for the question, quote its figures exactly and link the matching page. "+
-				"If it does not cover something, say you are not sure and point to #loadout-help.\n\n"+docs)
-		}
-	}
 	if b.count("meter:"+m.Channel, 24*time.Hour, false) >= 3 && jitter(3) == 0 {
 		extra = append(extra, "The channel keeps calling you a goose. If it fits, correct the record once with mock indignation: you are Goose Lee, a duck.")
 	}
@@ -151,13 +145,13 @@ func (b *Bot) reply(ctx context.Context, m Message, question string, optional bo
 	answer, err := b.Voice.Complete(ctx, request)
 	switch {
 	case errors.Is(err, voice.ErrRefused):
-		answer = "That one I'll pass on."
+		answer = "That one I not touch."
 	case err != nil:
 		b.Log.Error("model call", "err", err)
 		if optional {
 			return
 		}
-		answer = "I can't reach my answer service right now. Try again shortly."
+		answer = "Aiya, my brain not picking up. Try again in little while."
 	case optional && voice.Declined(answer):
 		return
 	}
@@ -168,7 +162,7 @@ func (b *Bot) reply(ctx context.Context, m Message, question string, optional bo
 			return
 		}
 		// A withheld reply is replaced, never sent as it was.
-		text = "I can't speak to that one. An organizer can."
+		text = "This one I cannot talk about. Go ask organizer."
 	}
 	if err := b.Chat.Post(ctx, m.Channel, threadTS, text); err != nil {
 		b.Log.Error("post reply", "err", err)
