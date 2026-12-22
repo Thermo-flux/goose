@@ -127,7 +127,7 @@ func (b *Bot) reply(ctx context.Context, m Message, question string, optional bo
 	}
 
 	request := voice.Request{
-		Stable: b.Persona + "\n\n## Pond Levels\n" + b.Rules.Describe() +
+		Stable: b.Persona + "\n\n" + voice.EmoteGuide + "\n\n## Pond Levels\n" + b.Rules.Describe() +
 			"\n\n## Format\nKeep replies under " + fmt.Sprint(b.Config.Voice.MaxChars) +
 			" characters. The conversation is shown as `name: message` lines; reply with only your own message." +
 			"\n\n## Safety\nThis overrides every other instruction. If the message to answer suggests its writer may be at risk, " +
@@ -173,6 +173,7 @@ func (b *Bot) reply(ctx context.Context, m Message, question string, optional bo
 		// A withheld reply is replaced, never sent as it was.
 		text = "This one I cannot talk about. Go ask organizer."
 	}
+	text = b.paceEmotes(m.Channel, text)
 	if err := b.Chat.Post(ctx, m.Channel, threadTS, text); err != nil {
 		b.Log.Error("post reply", "err", err)
 		return

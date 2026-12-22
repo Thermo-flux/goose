@@ -44,6 +44,10 @@ A new entry under `awards` becomes an organizer command by itself (`goose <name>
 
 `go run ./cmd/goosesim` runs the real bot against a pretend Slack on `127.0.0.1:8787`; the requests are listed at the top of `cmd/goosesim/main.go`. Member names are made up and `boss` is the organizer. With `AI_API_KEY` set it calls the real model.
 
+## Emotes
+
+`internal/voice/assets/emotes.md` lists the workspace emotes Goose may use, what each looks like and when to use it. Only names listed there are posted, at most one per reply, and not in two replies in a row in a channel. `reactions.emote_for` in `config.json` picks the automatic reaction for each trigger word.
+
 ## Layout
 
 | Path | Holds |

@@ -495,3 +495,12 @@ func TestModelCanRaiseAConcern(t *testing.T) {
 		t.Fatalf("private reply = %q", got)
 	}
 }
+
+func TestNoEmoteTwiceRunning(t *testing.T) {
+	w := newWorld(t)
+	for _, step := range [][2]string{{"a :hii:", "a :hii:"}, {"b :hii:", "b"}, {"c :hii:", "c :hii:"}, {":duck:", ":duck:"}} {
+		if got := w.paceEmotes(official, step[0]); got != step[1] {
+			t.Fatalf("paceEmotes(%q) = %q, want %q", step[0], got, step[1])
+		}
+	}
+}

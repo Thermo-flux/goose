@@ -74,7 +74,7 @@ func (f Filter) Apply(reply string) (string, bool) {
 		}
 		return ""
 	})
-	reply = truncate(strings.TrimSpace(reply), f.MaxChars)
+	reply = truncate(strings.TrimSpace(limitEmotes(reply)), f.MaxChars)
 	for _, s := range keep {
 		reply = strings.Replace(reply, "\x00", s, 1)
 	}

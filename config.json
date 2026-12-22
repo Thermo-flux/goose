@@ -19,7 +19,14 @@
   },
   "reactions": {
     "budget_per_hour": 6,
-    "trigger_words": ["congrats", "congratulations", "gm", "good morning", "nice one"]
+    "trigger_words": ["congrats", "congratulations", "gm", "good morning", "nice one"],
+    "emote_for": {
+      "congrats": "duck-dance",
+      "congratulations": "duck-dance",
+      "gm": "hii",
+      "good morning": "hii",
+      "nice one": "upvote"
+    }
   },
   "backups_to_keep": 14
 }

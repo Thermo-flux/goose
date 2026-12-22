@@ -42,6 +42,8 @@ type Config struct {
 	Reactions struct {
 		PerHour  int      `json:"budget_per_hour"`
 		Triggers []string `json:"trigger_words"`
+		// Emotes picks the reaction for a trigger word; the default is duck.
+		Emotes map[string]string `json:"emote_for"`
 	} `json:"reactions"`
 
 	BackupsToKeep int `json:"backups_to_keep"`

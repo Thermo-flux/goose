@@ -69,6 +69,7 @@ type Bot struct {
 	mu     sync.Mutex
 	seen   map[string]time.Time   // recently handled events
 	recent map[string][]time.Time // sliding windows: reactions, goose meter
+	emoted map[string]bool        // whether the last reply in a channel had an emote
 }
 
 const (
@@ -94,6 +95,7 @@ func New(d Deps) (*Bot, error) {
 		calls:   make(chan struct{}, parallel),
 		seen:    map[string]time.Time{},
 		recent:  map[string][]time.Time{},
+		emoted:  map[string]bool{},
 	}
 	var err error
 	b.commands, err = b.commandTable()
@@ -108,6 +110,20 @@ func (b *Bot) flagged(m Message) {
 
 func (b *Bot) wasFlagged(channel, ts string) bool {
 	return b.count("concern:"+channel+":"+ts, 24*time.Hour, false) > 0
+}
+
+// paceEmotes keeps two replies in a row in one channel from both carrying an
+// emote, unless the emote is the whole reply.
+func (b *Bot) paceEmotes(channel, text string) string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.emoted[channel] && voice.HasEmote(text) {
+		if plain := voice.WithoutEmotes(text); plain != "" {
+			text = plain
+		}
+	}
+	b.emoted[channel] = voice.HasEmote(text)
+	return text
 }
 
 // Wait blocks until queued replies have finished.
@@ -323,7 +339,11 @@ func (b *Bot) react(ctx context.Context, m Message) {
 				return
 			}
 			b.count(key, time.Hour, true)
-			if err := b.Chat.React(ctx, m.Channel, m.TS, "duck"); err != nil {
+			emote := b.Config.Reactions.Emotes[w]
+			if emote == "" {
+				emote = "duck"
+			}
+			if err := b.Chat.React(ctx, m.Channel, m.TS, emote); err != nil {
 				b.Log.Warn("add reaction", "err", err)
 			}
 			return
