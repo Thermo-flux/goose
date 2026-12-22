@@ -118,7 +118,8 @@ func (b *Bot) paceEmotes(channel, text string) string {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	if b.emoted[channel] && voice.HasEmote(text) {
-		if plain := voice.WithoutEmotes(text); plain != "" {
+		// "Here is one:" needs its emote.
+		if plain := voice.WithoutEmotes(text); plain != "" && !strings.HasSuffix(plain, ":") {
 			text = plain
 		}
 	}

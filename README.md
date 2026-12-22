@@ -1,6 +1,6 @@
 # Goose Lee
 
-A Slack bot that tracks community activity, keeps a leaderboard and chats when called. Goose is funny company, not tech support: it speaks in broken English, does not answer questions about code or the LOADOUT program, and points people to `#loadout-help`. Its character is `internal/voice/assets/persona.md`. Written in Go, stored in SQLite.
+A Slack bot that tracks community activity, keeps a leaderboard and chats when called. Goose is funny company, not tech support: it speaks fluent English with a second-language speaker's slips, does not answer questions about code or the LOADOUT program, and points people to `#loadout-help`. Its character is `internal/voice/assets/persona.md`. Written in Go, stored in SQLite.
 
 ## Set up
 

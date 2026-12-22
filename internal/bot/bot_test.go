@@ -498,7 +498,7 @@ func TestModelCanRaiseAConcern(t *testing.T) {
 
 func TestNoEmoteTwiceRunning(t *testing.T) {
 	w := newWorld(t)
-	for _, step := range [][2]string{{"a :hii:", "a :hii:"}, {"b :hii:", "b"}, {"c :hii:", "c :hii:"}, {":duck:", ":duck:"}} {
+	for _, step := range [][2]string{{"a :hii:", "a :hii:"}, {"b :hii:", "b"}, {"c :hii:", "c :hii:"}, {":duck:", ":duck:"}, {"Here is one: :hii:", "Here is one: :hii:"}} {
 		if got := w.paceEmotes(official, step[0]); got != step[1] {
 			t.Fatalf("paceEmotes(%q) = %q, want %q", step[0], got, step[1])
 		}

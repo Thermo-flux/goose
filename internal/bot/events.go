@@ -93,7 +93,7 @@ func (b *Bot) enqueue(ctx context.Context, m Message, question string, optional 
 	case b.replies <- struct{}{}:
 	default:
 		if !optional {
-			b.private(ctx, m.Channel, m.User, m.ThreadTS, "Aiya, too many people talk to me. Try again in moment.")
+			b.private(ctx, m.Channel, m.User, m.ThreadTS, "Too many people talking to me now. Try again in a moment.")
 		}
 		return
 	}
