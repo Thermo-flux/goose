@@ -33,6 +33,36 @@ type fakeChat struct {
 	reactions      int
 	postErr        error
 	history        []Line
+	drafts         []string // every placeholder ever posted
+	open           map[string]sent
+	editErr        error
+}
+
+func (f *fakeChat) Draft(_ context.Context, channel, thread, text string) (string, error) {
+	f.drafts = append(f.drafts, text)
+	if f.open == nil {
+		f.open = map[string]sent{}
+	}
+	ts := fmt.Sprint("draft", len(f.drafts))
+	f.open[ts] = sent{channel: channel, thread: thread, text: text}
+	return ts, nil
+}
+
+// Edit records the finished reply with the other posts.
+func (f *fakeChat) Edit(_ context.Context, _, ts, text string) error {
+	if f.editErr != nil {
+		return f.editErr
+	}
+	m := f.open[ts]
+	delete(f.open, ts)
+	m.text = text
+	f.posts = append(f.posts, m)
+	return nil
+}
+
+func (f *fakeChat) Delete(_ context.Context, _, ts string) error {
+	delete(f.open, ts)
+	return nil
 }
 
 func (f *fakeChat) Post(_ context.Context, channel, thread, text string) error {
@@ -501,6 +531,25 @@ func TestNoEmoteTwiceRunning(t *testing.T) {
 	for _, step := range [][2]string{{"a :hii:", "a :hii:"}, {"b :hii:", "b"}, {"c :hii:", "c :hii:"}, {":duck:", ":duck:"}, {"Here is one: :hii:", "Here is one: :hii:"}} {
 		if got := w.paceEmotes(official, step[0]); got != step[1] {
 			t.Fatalf("paceEmotes(%q) = %q, want %q", step[0], got, step[1])
+		}
+	}
+}
+
+func TestThinkingBecomesTheReply(t *testing.T) {
+	for name, c := range map[string]struct {
+		answer  string
+		editErr error
+		posts   int
+	}{
+		"edited into the reply":    {answer: "Aiya, sure.", posts: 1},
+		"posted if the edit fails": {answer: "Aiya, sure.", editErr: errors.New("no"), posts: 1},
+		"removed for a concern":    {answer: voice.Concern, posts: 1}, // the organizer alert
+	} {
+		w := newWorld(t)
+		w.model.answer, w.chat.editErr = c.answer, c.editErr
+		w.say(ann, "goose hello")
+		if len(w.chat.drafts) != 1 || len(w.chat.open) != 0 || len(w.chat.posts) != c.posts {
+			t.Errorf("%s: drafts %q, left %v, posts %v", name, w.chat.drafts, w.chat.open, w.chat.posts)
 		}
 	}
 }

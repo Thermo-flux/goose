@@ -146,6 +146,29 @@ func (b *Bot) reply(ctx context.Context, m Message, question string, optional bo
 	}
 	request.Extra = strings.Join(extra, "\n\n")
 
+	// Show that a reply is coming, then turn this message into the reply. A
+	// follow-up is usually declined, so it gets no placeholder.
+	var draft string
+	if !optional {
+		if draft, err = b.Chat.Draft(ctx, m.Channel, threadTS, thinking); err != nil {
+			b.Log.Warn("post placeholder", "err", err)
+		}
+	}
+	// Slack calls must still work after a model call that used up its time.
+	send := func() (context.Context, context.CancelFunc) {
+		return context.WithTimeout(context.WithoutCancel(ctx), sendTimeout)
+	}
+	defer func() {
+		if draft == "" {
+			return
+		}
+		ctx, cancel := send()
+		defer cancel()
+		if err := b.Chat.Delete(ctx, m.Channel, draft); err != nil {
+			b.Log.Error("delete placeholder", "err", err)
+		}
+	}()
+
 	answer, err := b.Voice.Complete(ctx, request)
 	switch {
 	case errors.Is(err, voice.ErrRefused):
@@ -174,9 +197,20 @@ func (b *Bot) reply(ctx context.Context, m Message, question string, optional bo
 		text = "This one I cannot talk about. Go ask organizer."
 	}
 	text = b.paceEmotes(m.Channel, text)
-	if err := b.Chat.Post(ctx, m.Channel, threadTS, text); err != nil {
-		b.Log.Error("post reply", "err", err)
-		return
+	sendCtx, cancel := send()
+	defer cancel()
+	if draft != "" {
+		if err := b.Chat.Edit(sendCtx, m.Channel, draft, text); err != nil {
+			b.Log.Warn("edit placeholder", "err", err)
+		} else {
+			draft, text = "", ""
+		}
+	}
+	if text != "" {
+		if err := b.Chat.Post(sendCtx, m.Channel, threadTS, text); err != nil {
+			b.Log.Error("post reply", "err", err)
+			return
+		}
 	}
 	if threadTS != "" {
 		if err := b.Store.JoinThread(ctx, m.Channel, threadTS, b.Now()); err != nil {
@@ -211,7 +245,7 @@ func (b *Bot) transcript(ctx context.Context, m Message, question string) string
 		out.WriteString("Earlier messages, for context only:\n")
 		for _, l := range lines {
 			// Never pass on an earlier message that looks like someone in trouble.
-			if l.Text != "" && !safety.Distress(l.Text) && !b.wasFlagged(m.Channel, l.TS) {
+			if l.Text != "" && (l.User != b.BotID || l.Text != thinking) && !safety.Distress(l.Text) && !b.wasFlagged(m.Channel, l.TS) {
 				fmt.Fprintf(&out, "%s: %s\n", name(l.User), clean(l.Text))
 			}
 		}

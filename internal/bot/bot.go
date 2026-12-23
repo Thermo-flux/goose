@@ -30,6 +30,11 @@ type Line struct{ User, Text, TS string }
 // Chat is what the bot needs from Slack.
 type Chat interface {
 	Post(ctx context.Context, channel, threadTS, text string) error
+	// Draft posts like Post and returns the message's ts, so that Edit or
+	// Delete can change it later.
+	Draft(ctx context.Context, channel, threadTS, text string) (string, error)
+	Edit(ctx context.Context, channel, ts, text string) error
+	Delete(ctx context.Context, channel, ts string) error
 	// Ephemeral shows text to one user only.
 	Ephemeral(ctx context.Context, channel, user, threadTS, text string) error
 	React(ctx context.Context, channel, ts, name string) error
@@ -76,6 +81,9 @@ const (
 	queueLimit   = 16
 	parallel     = 3
 	replyTimeout = 30 * time.Second
+	sendTimeout  = 10 * time.Second
+	// thinking stands in for a reply while the model writes it.
+	thinking = "Thinking..."
 )
 
 // New builds a bot. It fails if the rules define an award whose name is taken

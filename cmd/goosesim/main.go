@@ -112,6 +112,33 @@ func (s *sim) Post(_ context.Context, channel, thread, text string) error {
 	return nil
 }
 
+// A placeholder shows in the feed as "thinking"; the edit that replaces it
+// shows as the message.
+func (s *sim) Draft(_ context.Context, channel, thread, text string) (string, error) {
+	return s.add(event{Kind: "thinking", Channel: channel, Thread: thread, From: "goose", Text: text}).TS, nil
+}
+
+func (s *sim) Edit(_ context.Context, channel, ts, text string) error {
+	s.add(event{Kind: "message", Channel: channel, Thread: s.threadOf(ts), TS: ts, From: "goose", Text: text})
+	return nil
+}
+
+func (s *sim) Delete(_ context.Context, channel, ts string) error {
+	s.add(event{Kind: "deleted", Channel: channel, Thread: s.threadOf(ts), TS: ts, From: "goose"})
+	return nil
+}
+
+func (s *sim) threadOf(ts string) string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, e := range s.events {
+		if e.TS == ts {
+			return e.Thread
+		}
+	}
+	return ""
+}
+
 func (s *sim) Ephemeral(_ context.Context, channel, user, thread, text string) error {
 	s.add(event{Kind: "private", Channel: channel, Thread: thread, From: "goose", To: name(user), Text: text})
 	return nil

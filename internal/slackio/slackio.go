@@ -40,6 +40,24 @@ func (c *Client) Post(ctx context.Context, channel, threadTS, text string) error
 	return err
 }
 
+// Draft sends a public message and returns its ts.
+func (c *Client) Draft(ctx context.Context, channel, threadTS, text string) (string, error) {
+	_, ts, err := c.API.PostMessageContext(ctx, channel, options(threadTS, text)...)
+	return ts, err
+}
+
+// Edit replaces the text of one of the bot's messages.
+func (c *Client) Edit(ctx context.Context, channel, ts, text string) error {
+	_, _, _, err := c.API.UpdateMessageContext(ctx, channel, ts, options("", text)...)
+	return err
+}
+
+// Delete removes one of the bot's messages.
+func (c *Client) Delete(ctx context.Context, channel, ts string) error {
+	_, _, err := c.API.DeleteMessageContext(ctx, channel, ts)
+	return err
+}
+
 // Ephemeral sends a message only one user sees. In a DM everything is already
 // private, and Slack keeps a normal message, so that is used there.
 func (c *Client) Ephemeral(ctx context.Context, channel, user, threadTS, text string) error {
