@@ -553,3 +553,19 @@ func TestThinkingBecomesTheReply(t *testing.T) {
 		}
 	}
 }
+
+func TestMuteCoversOneThread(t *testing.T) {
+	w := newWorld(t)
+	root := w.say(ann, "goose hello")
+	w.say(ben, "goose mute", root)
+	w.say(ann, "goose gm", root)
+	if len(w.model.asked) != 1 || w.chat.reactions != 0 {
+		t.Fatalf("muted thread: %d model calls, %d reactions", len(w.model.asked), w.chat.reactions)
+	}
+	w.say(ann, "goose hello") // elsewhere is unaffected
+	w.say(ben, "goose unmute", root)
+	w.say(ann, "goose hello", root)
+	if len(w.model.asked) != 3 {
+		t.Fatalf("after unmute: %d model calls, want 3", len(w.model.asked))
+	}
+}

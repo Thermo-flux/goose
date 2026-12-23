@@ -21,6 +21,8 @@ func (b *Bot) memberCommands() []command {
 		{name: "show", help: "appear on the public board", accepts: none, run: b.cmdShow},
 		{name: "hide", help: "leave the public board", accepts: none, run: b.cmdHide},
 		{name: "quiet", usage: "on|off", help: "no reactions from me", accepts: onOff, run: b.cmdQuiet},
+		{name: "mute", help: "say it in a thread and I stay out of that thread", accepts: none, run: b.cmdMute(true)},
+		{name: "unmute", help: "let me back into a muted thread", accepts: none, run: b.cmdMute(false)},
 		{name: "report", usage: "<what happened>", help: "tell the organizers (DM me to keep it private)",
 			accepts: func(a []string) bool { return len(a) >= 1 }, run: b.cmdReport},
 		{name: "appeal", usage: "<entry id> [reason]", help: "dispute one of your entries", accepts: idThenText, run: b.cmdAppeal},
@@ -103,6 +105,22 @@ func (b *Bot) cmdQuiet(ctx context.Context, m Message, args []string) (string, e
 		return "Quiet mode on: no reactions from me.", err
 	}
 	return "Quiet mode off.", err
+}
+
+func muteKey(channel, threadTS string) string { return "mute:" + channel + ":" + threadTS }
+
+// cmdMute switches chat and reactions off or on for the thread it is said in.
+func (b *Bot) cmdMute(on bool) func(context.Context, Message, []string) (string, error) {
+	return func(ctx context.Context, m Message, _ []string) (string, error) {
+		if m.ThreadTS == "" {
+			return "Muting works on one thread. Say it inside the thread you want me out of.", nil
+		}
+		value, answer := "0", "I am back in this thread."
+		if on {
+			value, answer = "1", "Okay, I stay out of this thread. `goose unmute` here brings me back."
+		}
+		return answer, b.Store.SetState(ctx, muteKey(m.Channel, m.ThreadTS), value)
+	}
 }
 
 func (b *Bot) cmdMe(ctx context.Context, m Message, args []string) (string, error) {

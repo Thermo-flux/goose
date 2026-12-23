@@ -268,12 +268,16 @@ func (b *Bot) HandleMessage(ctx context.Context, m Message) {
 	}
 
 	b.score(ctx, m)
-	b.react(ctx, m)
+	// A muted thread still scores, and safety was handled above.
+	muted := m.ThreadTS != "" && b.flag(ctx, muteKey(m.Channel, m.ThreadTS))
+	if !muted {
+		b.react(ctx, m)
+	}
 	if strings.Contains(strings.ToLower(text), "goose") {
 		b.count("meter:"+m.Channel, 24*time.Hour, true)
 	}
 
-	if addressed || followUp {
+	if !muted && (addressed || followUp) {
 		if cmdText == "" {
 			cmdText = "Hello!"
 		}
