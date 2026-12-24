@@ -10,6 +10,7 @@ import (
 	"io/fs"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 	_ "time/tzdata" // the Docker image has no system time zone database
@@ -22,7 +23,10 @@ type Config struct {
 	ChatChannels     []string `json:"chat_channel_ids"`
 	OrganizerChannel string   `json:"organizer_channel_id"`
 	Organizers       []string `json:"organizer_user_ids"`
-	Timezone         string   `json:"timezone"`
+	// Thankers are the only people who can `goose thank`, and are left off the
+	// leaderboards.
+	Thankers []string `json:"thanker_user_ids"`
+	Timezone string   `json:"timezone"`
 
 	Voice struct {
 		Enabled      bool     `json:"enabled"`
@@ -173,6 +177,11 @@ func (c *Config) validate() error {
 			add("organizer_user_ids: %q is not a user ID", id)
 		}
 	}
+	for _, id := range c.Thankers {
+		if !userID.MatchString(id) {
+			add("thanker_user_ids: %q is not a user ID", id)
+		}
+	}
 	loc, err := time.LoadLocation(c.Timezone)
 	if err != nil {
 		add("timezone %q is unknown", c.Timezone)
@@ -218,6 +227,9 @@ func (c *Config) IsOrganizer(user string) bool {
 	}
 	return false
 }
+
+// IsThanker reports whether the user may give thanks.
+func (c *Config) IsThanker(user string) bool { return slices.Contains(c.Thankers, user) }
 
 // Watches reports whether Goose listens in a (non-DM) channel.
 func (c *Config) Watches(channel string) bool {

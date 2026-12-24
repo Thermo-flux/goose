@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/Thermo-flux/goose/internal/pond"
 	"github.com/Thermo-flux/goose/internal/scoring"
 	"github.com/Thermo-flux/goose/internal/store"
 )
@@ -17,6 +18,8 @@ func (b *Bot) memberCommands() []command {
 		{name: "me", aliases: []string{"card", "level", "rank"}, help: "your private level card",
 			accepts: func(a []string) bool { return none(a) || oneMention(a) }, run: b.cmdMe},
 		{name: "leaderboard", aliases: []string{"top"}, help: "the standings", accepts: none, run: b.cmdTop},
+		{name: "thank", aliases: []string{"thanks"}, usage: "@person [reason]", help: "thank someone (chosen thankers only)",
+			accepts: mentionThenText, run: b.cmdThank},
 		{name: "history", help: "your latest entries and their IDs", accepts: none, run: b.cmdHistory},
 		{name: "show", help: "appear on the public board", accepts: none, run: b.cmdShow},
 		{name: "hide", help: "leave the public board", accepts: none, run: b.cmdHide},
@@ -143,9 +146,9 @@ func (b *Bot) formatBoard(title string, members []scoring.Member) string {
 }
 
 func (b *Bot) cmdTop(ctx context.Context, m Message, _ []string) (string, error) {
-	q := scoring.Query{Include: func(x store.Member) bool { return x.Public }, Limit: b.Rules.Leaderboard.PublicSize}
+	q := scoring.Query{Include: func(x store.Member) bool { return x.Public && b.ranked(x) }, Limit: b.Rules.Leaderboard.PublicSize}
 	if b.Config.IsOrganizer(m.User) {
-		q = scoring.Query{Limit: b.Rules.Leaderboard.OrganizerSize}
+		q = scoring.Query{Include: b.ranked, Limit: b.Rules.Leaderboard.OrganizerSize}
 	}
 	top, _, err := b.scores.Leaderboard(ctx, q)
 	if err != nil {
@@ -155,6 +158,49 @@ func (b *Bot) cmdTop(ctx context.Context, m Message, _ []string) (string, error)
 		return "Nobody to show yet. Members appear after they `goose join`, earn crumbs and say `goose show`.", nil
 	}
 	return b.formatBoard("Pond standings", top), nil
+}
+
+// ranked reports whether a member competes on the leaderboards.
+func (b *Bot) ranked(m store.Member) bool { return !b.Config.IsThanker(m.ID) }
+
+// cmdThank records a thank, as often as a thanker likes. The public note names
+// people in plain text, so it notifies nobody.
+func (b *Bot) cmdThank(ctx context.Context, m Message, args []string) (string, error) {
+	if !b.Config.IsThanker(m.User) {
+		return "Only the chosen thankers can give thanks.", nil
+	}
+	user := target(args[0])
+	if user == m.User || user == b.BotID {
+		return "Thanks go to other people.", nil
+	}
+	member, err := b.Store.Member(ctx, user)
+	if err != nil {
+		return "", err
+	}
+	if !member.OptedIn {
+		return fmt.Sprintf("<@%s> has not joined the pond yet. Ask them to `goose join` first.", user), nil
+	}
+	reason := strings.Join(args[1:], " ")
+	change, err := b.scores.Add(ctx, store.Record{UserID: user, Kind: pond.Thanks, Actor: m.User, Reason: reason,
+		// The command's own timestamp: a redelivered event counts once.
+		MessageTS: "thank:" + m.TS})
+	if err != nil {
+		return "", err
+	}
+	if change.EntryID == 0 {
+		return "That thank is already logged.", nil
+	}
+	if err := b.Store.Audit(ctx, m.User, "thank", fmt.Sprintf("entry #%d to %s: %s", change.EntryID, user, reason), b.Now()); err != nil {
+		b.Log.Error("audit", "err", err)
+	}
+	b.celebrate(ctx, m.Channel, "", change)
+	if !m.DM {
+		note := fmt.Sprintf("%s got a thank from %s.", plain(b.Chat.Name(ctx, user)), plain(b.Chat.Name(ctx, m.User)))
+		if err := b.Chat.Post(ctx, m.Channel, m.ThreadTS, note); err != nil {
+			b.Log.Error("announce thank", "err", err)
+		}
+	}
+	return fmt.Sprintf("Entry #%d logged: you thanked <@%s>.", change.EntryID, user), nil
 }
 
 func (b *Bot) cmdHistory(ctx context.Context, m Message, _ []string) (string, error) {

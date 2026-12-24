@@ -74,7 +74,7 @@ func TestBadRulesAreRejected(t *testing.T) {
 		"zero divisor":        func(r *Rules) { r.Weekly.Thanks.Per = 0 },
 		"flat beyond top":     func(r *Rules) { r.Beyond.Growth = 1 },
 		"duplicate award":     func(r *Rules) { r.Awards = append(r.Awards, r.Awards[0]) },
-		"ambiguous emoji":     func(r *Rules) { r.Reactions.Helpful = append(r.Reactions.Helpful, r.Reactions.Thanks[0]) },
+		"ambiguous emoji":     func(r *Rules) { r.Reactions.Thanks = []string{r.Reactions.Helpful[0]} },
 		"empty board":         func(r *Rules) { r.Leaderboard.PublicSize = 0 },
 	} {
 		r := shipped(t)

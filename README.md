@@ -72,6 +72,7 @@ To add a command, add a row in `commands_member.go` or `commands_organizer.go` a
 - Command answers are private and appear where you typed.
 
 **Scoring**
+- Thanks come from the people in `thanker_user_ids` with `goose thank @person` (as often as they like); they are left off the leaderboards. Emoji thanks are off unless listed in `rules.json`.
 - One thanks per person per message. Removing a reaction or deleting a message takes the points back.
 - A revoked thanks cannot be restored by reacting again.
 - Awards go only to members who joined, never to yourself.

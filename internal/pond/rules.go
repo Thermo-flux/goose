@@ -309,11 +309,15 @@ func (r *Rules) Describe() string {
 		}
 		return ":" + strings.Join(names, ": :") + ":"
 	}
+	thanks := "thanks that only chosen people give with `goose thank @person`"
+	if len(r.Reactions.Thanks) > 0 {
+		thanks = fmt.Sprintf("thanks reactions from others (%s)", emoji(r.Reactions.Thanks))
+	}
 	out := fmt.Sprintf("Pond Levels count only activity in the official channel, after a member types `goose join`. "+
-		"Crumbs come from real messages, active days, thanks reactions from others (%s), "+
+		"Crumbs come from real messages, active days, %s, "+
 		"a helpful reaction from whoever started a thread (%s), and organizer awards (%s). "+
 		"Titles by Pond Level, with the crumbs where each starts: %s. ",
-		emoji(r.Reactions.Thanks), emoji(r.Reactions.Helpful), strings.Join(awards, ", "), strings.Join(levels, ", "))
+		thanks, emoji(r.Reactions.Helpful), strings.Join(awards, ", "), strings.Join(levels, ", "))
 	if r.MaxLevelWithoutAward > 0 {
 		out += fmt.Sprintf("Without an award a member stops at PL.%d. ", r.MaxLevelWithoutAward)
 	}

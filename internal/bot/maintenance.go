@@ -34,7 +34,7 @@ func (b *Bot) weeklyReport(ctx context.Context) error {
 	if err != nil || done == week {
 		return err
 	}
-	top, _, err := b.scores.Leaderboard(ctx, scoring.Query{Score: scoring.ThisWeek(week), Limit: b.Rules.Leaderboard.ReportSize})
+	top, _, err := b.scores.Leaderboard(ctx, scoring.Query{Include: b.ranked, Score: scoring.ThisWeek(week), Limit: b.Rules.Leaderboard.ReportSize})
 	if err != nil {
 		return err
 	}

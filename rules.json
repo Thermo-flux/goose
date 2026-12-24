@@ -84,7 +84,7 @@
   },
 
   "reactions": {
-    "thanks": ["duck", "gooselove"],
+    "thanks": [],
     "helpful": ["white_check_mark", "heavy_check_mark"]
   },
 

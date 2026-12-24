@@ -28,7 +28,7 @@ func (b *Bot) RefreshBoard(ctx context.Context) {
 
 func (b *Bot) refreshBoard(ctx context.Context) error {
 	listed, _, err := b.scores.Leaderboard(ctx, scoring.Query{
-		Include: func(m store.Member) bool { return m.OptedIn && m.Public },
+		Include: func(m store.Member) bool { return m.OptedIn && m.Public && b.ranked(m) },
 		Limit:   boardSize,
 	})
 	if err != nil {
@@ -133,6 +133,9 @@ func (b *Bot) boardText(ctx context.Context, listed []scoring.Member) string {
 		if len(r.names) > 0 {
 			fmt.Fprintf(&out, "- %s :%s:\n", r.what, strings.Join(r.names, ": or :"))
 		}
+	}
+	if len(b.Config.Thankers) > 0 {
+		out.WriteString("- A thank from one of the chosen thankers\n")
 	}
 	out.WriteString("- Organizer awards\n\n## Privacy\n\n" +
 		"Goose reads messages in the channels it is in. When it chats, recent messages there are sent to an AI service. " +

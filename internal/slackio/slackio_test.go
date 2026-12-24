@@ -48,6 +48,7 @@ func TestSlackEventsReachTheBot(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	rules.Reactions.Thanks = []string{"duck"} // off as shipped
 	cfg := &config.Config{OfficialChannel: "C0OFFICIAL1", OrganizerChannel: "C0ORGANIZE1", Location: time.UTC}
 	chat := &Client{API: slack.New("test", slack.OptionAPIURL(api.URL+"/")), Log: log}
 	goose, err := bot.New(bot.Deps{Config: cfg, Store: db, Rules: rules, Chat: chat, Log: log, BotID: "U0GOOSE0001"})

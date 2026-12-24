@@ -3,6 +3,7 @@
   "chat_channel_ids": ["C0C68G3K0AJ"],
   "organizer_channel_id": "",
   "organizer_user_ids": [],
+  "thanker_user_ids": [],
   "timezone": "UTC",
   "voice": {
     "enabled": true,

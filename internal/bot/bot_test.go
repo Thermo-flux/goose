@@ -160,6 +160,8 @@ func testRules(t *testing.T) *pond.Rules {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Emoji thanks are off as shipped; keep that path tested.
+	r.Reactions.Thanks = []string{"duck", "gooselove"}
 	return r
 }
 
@@ -432,7 +434,7 @@ func TestEveryCommandRuns(t *testing.T) {
 			text += " something happened"
 		case "appeal", "revoke", "resolve":
 			text += " 1"
-		case "star", "bigstar":
+		case "star", "bigstar", "thank":
 			text += " <@" + ann + ">"
 		}
 		before := len(w.chat.private)
