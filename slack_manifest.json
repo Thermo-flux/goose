@@ -18,6 +18,7 @@
     "scopes": {
       "bot": [
         "channels:history",
+        "canvases:write",
         "channels:read",
         "chat:write",
         "groups:history",

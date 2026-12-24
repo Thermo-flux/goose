@@ -19,6 +19,8 @@ import (
 type Client struct {
 	API *slack.Client
 	Log *slog.Logger
+	// Workspace URL and team ID, from auth.test, for canvas links.
+	Workspace, TeamID string
 
 	mu    sync.Mutex
 	names map[string]string
@@ -153,6 +155,27 @@ func (c *Client) Permalink(ctx context.Context, channel, ts string) string {
 	}
 	return link
 }
+
+// CreateBoard makes a standalone canvas, which only Goose can edit until
+// someone is given access.
+func (c *Client) CreateBoard(ctx context.Context, title, markdown string) (string, error) {
+	return c.API.CreateCanvasContext(ctx, title, slack.DocumentContent{Type: "markdown", Markdown: markdown})
+}
+
+// ShareBoard gives a channel read access to a canvas.
+func (c *Client) ShareBoard(ctx context.Context, id, channel string) error {
+	return c.API.SetCanvasAccessContext(ctx, slack.SetCanvasAccessParams{CanvasID: id, AccessLevel: "read", ChannelIDs: []string{channel}})
+}
+
+// UpdateBoard replaces the whole canvas.
+func (c *Client) UpdateBoard(ctx context.Context, id, markdown string) error {
+	return c.API.EditCanvasContext(ctx, slack.EditCanvasParams{CanvasID: id, Changes: []slack.CanvasChange{{
+		Operation: "replace", DocumentContent: slack.DocumentContent{Type: "markdown", Markdown: markdown},
+	}}})
+}
+
+// BoardLink is the address of a canvas in this workspace.
+func (c *Client) BoardLink(id string) string { return c.Workspace + "docs/" + c.TeamID + "/" + id }
 
 // Verify checks at startup that Goose can see every configured channel, so a
 // wrong ID fails loudly instead of being ignored.

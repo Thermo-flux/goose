@@ -43,6 +43,12 @@ type Chat interface {
 	History(ctx context.Context, channel, threadTS, beforeTS string, limit int) ([]Line, error)
 	Name(ctx context.Context, user string) string
 	Permalink(ctx context.Context, channel, ts string) string
+	// CreateBoard makes a canvas owned by the bot and returns its ID.
+	CreateBoard(ctx context.Context, title, markdown string) (string, error)
+	// ShareBoard lets a channel's members read the canvas, not edit it.
+	ShareBoard(ctx context.Context, id, channel string) error
+	UpdateBoard(ctx context.Context, id, markdown string) error
+	BoardLink(id string) string
 }
 
 // Deps are the bot's collaborators. Voice may be nil, which mutes chat.

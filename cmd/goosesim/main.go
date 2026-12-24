@@ -128,6 +128,20 @@ func (s *sim) Delete(_ context.Context, channel, ts string) error {
 	return nil
 }
 
+func (s *sim) CreateBoard(_ context.Context, _, markdown string) (string, error) {
+	s.add(event{Kind: "board", From: "goose", Text: markdown})
+	return "F0SIMBOARD", nil
+}
+
+func (s *sim) ShareBoard(context.Context, string, string) error { return nil }
+
+func (s *sim) UpdateBoard(_ context.Context, _, markdown string) error {
+	s.add(event{Kind: "board", From: "goose", Text: markdown})
+	return nil
+}
+
+func (s *sim) BoardLink(id string) string { return "https://sim.invalid/docs/" + id }
+
 func (s *sim) threadOf(ts string) string {
 	s.mu.Lock()
 	defer s.mu.Unlock()

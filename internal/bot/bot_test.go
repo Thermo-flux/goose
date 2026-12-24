@@ -36,6 +36,9 @@ type fakeChat struct {
 	drafts         []string // every placeholder ever posted
 	open           map[string]sent
 	editErr        error
+	boards         []string // the canvas after each write
+	readers        []string
+	shareErr       error
 }
 
 func (f *fakeChat) Draft(_ context.Context, channel, thread, text string) (string, error) {
@@ -59,6 +62,23 @@ func (f *fakeChat) Edit(_ context.Context, _, ts, text string) error {
 	f.posts = append(f.posts, m)
 	return nil
 }
+
+func (f *fakeChat) CreateBoard(_ context.Context, _, text string) (string, error) {
+	f.boards = append(f.boards, text)
+	return "F0BOARD0001", nil
+}
+func (f *fakeChat) ShareBoard(_ context.Context, _, channel string) error {
+	if f.shareErr != nil {
+		return f.shareErr
+	}
+	f.readers = append(f.readers, channel)
+	return nil
+}
+func (f *fakeChat) UpdateBoard(_ context.Context, _, text string) error {
+	f.boards = append(f.boards, text)
+	return nil
+}
+func (f *fakeChat) BoardLink(id string) string { return "https://slack.example/docs/" + id }
 
 func (f *fakeChat) Delete(_ context.Context, _, ts string) error {
 	delete(f.open, ts)

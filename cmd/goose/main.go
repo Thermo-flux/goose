@@ -140,7 +140,7 @@ func run(ctx context.Context, log *slog.Logger, configPath, envPath string, args
 	if err != nil {
 		return fmt.Errorf("sign in to Slack: %w", err)
 	}
-	chat := &slackio.Client{API: api, Log: log}
+	chat := &slackio.Client{API: api, Log: log, Workspace: auth.URL, TeamID: auth.TeamID}
 	channels := append([]string{cfg.OfficialChannel, cfg.OrganizerChannel}, cfg.ChatChannels...)
 	if err := chat.Verify(ctx, channels...); err != nil {
 		return err
@@ -178,6 +178,19 @@ func run(ctx context.Context, log *slog.Logger, configPath, envPath string, args
 		defer tick.Stop()
 		for {
 			goose.Maintain(ctx)
+			select {
+			case <-ctx.Done():
+				return
+			case <-tick.C:
+			}
+		}
+	}()
+
+	go func() {
+		tick := time.NewTicker(5 * time.Minute)
+		defer tick.Stop()
+		for {
+			goose.RefreshBoard(ctx)
 			select {
 			case <-ctx.Done():
 				return

@@ -28,5 +28,6 @@
       "nice one": "upvote"
     }
   },
+  "board": { "enabled": false, "tag_once": false },
   "backups_to_keep": 14
 }

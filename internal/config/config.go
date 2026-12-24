@@ -46,6 +46,13 @@ type Config struct {
 		Emotes map[string]string `json:"emote_for"`
 	} `json:"reactions"`
 
+	// Board is the read-only leaderboard canvas. It needs the canvases:write
+	// scope. TagOnce mentions each listed member a single time.
+	Board struct {
+		Enabled bool `json:"enabled"`
+		TagOnce bool `json:"tag_once"`
+	} `json:"board"`
+
 	BackupsToKeep int `json:"backups_to_keep"`
 
 	// From the environment only.
