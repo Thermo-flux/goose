@@ -13,7 +13,12 @@ import (
 var EmoteGuide string
 
 var (
-	shortcode  = regexp.MustCompile(`:[a-z0-9_+\-]*[a-z_][a-z0-9_+\-]*:`)
+	shortcode = regexp.MustCompile(`:[a-z0-9_+\-]*[a-z_][a-z0-9_+\-]*:`)
+	// The guide writes emotes in backticks and the model sometimes copies that,
+	// or uses quotes: Slack then shows code, and dropping the emote would leave
+	// the marks behind.
+	quoted     = regexp.MustCompile("[`'\"]+ *(" + shortcode.String() + ") *[`'\"]+")
+	emptyMarks = regexp.MustCompile("[ \t]*(` *`|' *'(?:[ \t]|$))")
 	pictograph = regexp.MustCompile(`[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}\x{FE0F}\x{200D}]`)
 
 	emotes = func() map[string]bool {
@@ -33,6 +38,7 @@ var (
 // sure of it.
 func limitEmotes(text string) string {
 	kept := false
+	text = quoted.ReplaceAllString(text, "$1")
 	text = shortcode.ReplaceAllStringFunc(text, func(s string) string {
 		if kept || !emotes[s] {
 			return ""
@@ -40,7 +46,8 @@ func limitEmotes(text string) string {
 		kept = true
 		return s
 	})
-	return pictograph.ReplaceAllString(text, "")
+	text = pictograph.ReplaceAllString(text, "")
+	return emptyMarks.ReplaceAllString(text, "")
 }
 
 // HasEmote reports whether text carries an emote.

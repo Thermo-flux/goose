@@ -11,6 +11,11 @@ func TestOneListedEmotePerReply(t *testing.T) {
 		"WAH it live :duck-dance:":          "WAH it live :duck-dance:",
 		"go eat :bread: :bread: :hii:":      "go eat :bread:",
 		"nice :sparkles: :3c:":              "nice  :3c:",
+		"so it will not say. `:hehehe:`":    "so it will not say. :hehehe:",
+		"ok ':hii:' go `:bread:`":           "ok :hii: go",
+		"ok then ':sparkles:'":              "ok then",
+		"ok then `\U0001F600`":              "ok then",
+		"ok then ' '":                       "ok then",
 		"Meet at 10:30:45 \U0001F600 today": "Meet at 10:30:45  today",
 	} {
 		if got, _ := f.Apply(in); got != want {
