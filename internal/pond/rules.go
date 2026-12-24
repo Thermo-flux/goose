@@ -291,8 +291,14 @@ func (r *Rules) Qualifies(normalized string) bool {
 // drift from what the code does.
 func (r *Rules) Describe() string {
 	var levels, awards []string
-	for i, l := range r.Levels {
-		levels = append(levels, fmt.Sprintf("PL.%d %s %g", i+1, l.Title, l.Crumbs))
+	// Levels that share a title are listed as one range, to keep this short.
+	for first := 0; first < len(r.Levels); {
+		last := first
+		for last+1 < len(r.Levels) && r.Levels[last+1].Title == r.Levels[first].Title {
+			last++
+		}
+		levels = append(levels, fmt.Sprintf("%s is PL.%d to %d, from %g", r.Levels[first].Title, first+1, last+1, r.Levels[first].Crumbs))
+		first = last + 1
 	}
 	for _, a := range r.Awards {
 		awards = append(awards, fmt.Sprintf("%s +%g", a.Name, a.Crumbs))
@@ -306,7 +312,7 @@ func (r *Rules) Describe() string {
 	out := fmt.Sprintf("Pond Levels count only activity in the official channel, after a member types `goose join`. "+
 		"Crumbs come from real messages, active days, thanks reactions from others (%s), "+
 		"a helpful reaction from whoever started a thread (%s), and organizer awards (%s). "+
-		"Level thresholds in crumbs: %s. ",
+		"Titles by Pond Level, with the crumbs where each starts: %s. ",
 		emoji(r.Reactions.Thanks), emoji(r.Reactions.Helpful), strings.Join(awards, ", "), strings.Join(levels, ", "))
 	if r.MaxLevelWithoutAward > 0 {
 		out += fmt.Sprintf("Without an award a member stops at PL.%d. ", r.MaxLevelWithoutAward)
